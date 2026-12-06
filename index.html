@@ -5007,8 +5007,8 @@ function openStudentCard(sid, readOnly){
   };
   /* 班级定位（B3）：小测/作业均分在全班的排名与百分位 */
   const c0r = (firstCid !== null) ? state.classes.find(c => c.id === firstCid) : null;
-  const qRank = (c0r && qAvg != null) ? classRankOf(c0r, id, 'quiz') : null;
-  const hRank = (c0r && hAvg != null) ? classRankOf(c0r, id, 'homework') : null;
+  const qRank = (!readOnly && c0r && qAvg != null) ? classRankOf(c0r, id, 'quiz') : null;
+  const hRank = (!readOnly && c0r && hAvg != null) ? classRankOf(c0r, id, 'homework') : null;
   const radarSec = qN || hN || days || ckNeed ? `
     <div class="sc-sec"><div class="sc-sec-t">📡 成长雷达（各维度满分 100）</div>
       <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
@@ -5177,11 +5177,13 @@ function openStudentCard(sid, readOnly){
       <button class="btn" onclick="scToPoints('${firstCid}','${firstSid}')">📊 看积分明细</button>
       <button class="btn" onclick="openParentLink('${firstCid}','${firstSid}')">🔗 生成家长链接</button>
       <button class="btn primary" onclick="openProfileEditor('${firstSid}')">✏️ 编辑档案</button>
-    </div>` : (inClass ? `<div class="sc-actions">
+    </div>` : (inClass ? (readOnly
+      ? `<div class="sc-actions"><span class="muted">👀 家长只读视图，无法修改或导出数据。</span></div>`
+      : `<div class="sc-actions">
       <button class="btn" onclick="openReportCard('${id}')">🖨️ 成绩单</button>
       <button class="btn" onclick="openTermReport('${id}')">📄 学期报告</button>
-      <button class="btn primary" onclick="openParentLink('${firstCid}','${firstSid}')">🔗 复制家长查看链接</button>
-    </div>` : `<div class="sc-actions">
+      <button class="btn primary" onclick="openParentLink('${firstCid}','${firstSid}')">🔗 生成家长链接</button>
+    </div>`) : `<div class="sc-actions">
       <button class="btn primary" onclick="openProfileEditor('${firstSid}')">✏️ 编辑档案</button>
       <span class="muted">该生未编入任何班级，无法关联抽奖 / 积分（仅展示档案）。</span>
     </div>`))}
@@ -6391,23 +6393,137 @@ function buildTermReportText(name, clsName, school, rate, qAvg, hAvg, scopeTxt, 
   L.push('—— 由「班级自主管理工作台」自动生成');
   return L.join('\n');
 }
-/* 生成家长只读查看链接（数据来自已云同步的公开仓库，家长只看到该生） */
-function openParentLink(cid, sid){
-  const base = location.origin + location.pathname;
-  const url = base + '?s=' + encodeURIComponent(sid) + '&c=' + encodeURIComponent(cid);
-  const cfg = ghCfg();
-  openModal('🔗 家长查看链接', `
-    <p class="muted" style="margin:0 0 10px">把下面链接发给孩子家长，家长打开后<b>只能看到该学生本人</b>的日常表现、考勤、积分与考试，<b>看不到其他同学</b>。</p>
-    <div class="gh-row"><label>查看链接</label><input id="pvLink" class="gh-in" readonly value="${esc(url)}" onfocus="this.select()"></div>
-    <div class="bat" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-      <button class="btn primary" onclick="const i=document.getElementById('pvLink');i.select();document.execCommand('copy');toast('链接已复制')">📋 复制链接</button>
-      <button class="btn" onclick="window.open('${esc(url)}','_blank')">🔍 预览</button>
-    </div>
-    <div class="hint" style="margin-top:10px">⚠️ 前提：你已在本机「导出报告 → ☁️ GitHub 云同步」中<b>至少同步过一次</b>，家长看到的是那次同步后的数据。每次更新后请重新同步，家长刷新链接即可看到最新。</div>
-    <div class="hint">当前同步仓库：<b>${esc(cfg.user)}/${esc(cfg.repo)}</b> · 路径 <b>${esc(cfg.path)}</b></div>
-  `, `<button class="btn primary" onclick="closeModal()">关闭</button>`, 540);
+/* ===== 家长安全快照：随机链接 + 单人脱敏数据，不再让家长端下载全班备份 ===== */
+const P_LINK_KEY = 'wb_parent_links';
+function parentLinksLoad(){
+  try { const a = JSON.parse(localStorage.getItem(P_LINK_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch (e) { return []; }
 }
-/* 家长只读视图：检测 ?s=&c= 参数，从公开仓库拉取该生数据并内联渲染（无需本地数据） */
+function parentLinksSave(list){
+  try { localStorage.setItem(P_LINK_KEY, JSON.stringify((list || []).slice(-80))); } catch (e) {}
+}
+function parentToken(){
+  const a = new Uint8Array(16);
+  try { (globalThis.crypto || window.crypto).getRandomValues(a); }
+  catch (e) { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
+  return Array.prototype.map.call(a, x => ('0' + x.toString(16)).slice(-2)).join('');
+}
+function parentLinkUrl(token){ return location.origin + location.pathname + '?p=' + encodeURIComponent(token); }
+function parentSnapshotData(cid, sid, token){
+  const f = findStudentById(sid); if (!f) return null;
+  const snap = JSON.parse(JSON.stringify(state));
+  const cls = JSON.parse(JSON.stringify(f.c));
+  const stu = JSON.parse(JSON.stringify(f.s));
+  cls.students = [stu];
+  cls.archived = (cls.archived || []).filter(x => String(x.id) === String(sid));
+  cls.examScores = { [sid]: (f.c.examScores || {})[sid] || {} };
+  snap.classes = [cls];
+  snap.activeClassId = cls.id;
+  const pid = String(sid);
+  const p = (snap.studentProfiles || {})[pid] || { id: pid, name: stu.name || '', school:'', class:'', remark:'', custom:[] };
+  snap.studentProfiles = { [pid]: p };
+  if (snap.weeklyExams) {
+    snap.weeklyExams.records = (snap.weeklyExams.records || []).filter(r => String(r.studentId) === pid);
+    if (Array.isArray(snap.weeklyExams.students)) snap.weeklyExams.students = snap.weeklyExams.students.filter(x => String(x.id) === pid);
+  }
+  snap.ldHistory = []; snap.todos = [];
+  snap.trash = { classes: [], students: [], profiles: [] };
+  snap.ai = { enabled: false };
+  delete snap.aiCache; delete snap.ghCfg;
+  snap.__parentToken = token; snap.__studentId = pid; snap.__studentName = stu.name || '';
+  return snap;
+}
+async function parentSnapshotRevoke(token, silent){
+  const cfg = ghCfg();
+  if (!cfg.token) { if (!silent) toast('请先在本机填写 GitHub PAT'); return false; }
+  const path = 'parent/' + token + '.json';
+  const url = 'https://api.github.com/repos/' + encodeURIComponent(cfg.user) + '/' + encodeURIComponent(cfg.repo) + '/contents/' + path;
+  try {
+    const r = await fetch(url, { headers: ghApiHeaders() });
+    if (r.ok) {
+      const j = await r.json();
+      const d = await fetch(url, { method: 'DELETE', headers: ghApiHeaders(), body: JSON.stringify({ message: 'revoke parent snapshot', sha: j.sha }) });
+      if (!d.ok && d.status !== 404) throw new Error('HTTP ' + d.status);
+    } else if (r.status !== 404) throw new Error('HTTP ' + r.status);
+  } catch (e) { if (!silent) toast('撤销失败：' + e.message); return false; }
+  parentLinksSave(parentLinksLoad().filter(x => x.token !== token));
+  if (!silent) toast('该家长链接已撤销');
+  return true;
+}
+async function genParentSnapshot(cid, sid){
+  const cfg = ghCfg();
+  if (!cfg.token) return toast('请先到「导出报告 → ☁️ GitHub 云同步」填写 PAT 并保存一次');
+  const old = parentLinksLoad().find(x => String(x.cid) === String(cid) && String(x.sid) === String(sid) && !x.revoked);
+  const token = parentToken();
+  const data = parentSnapshotData(cid, sid, token);
+  if (!data) return toast('未找到该学生');
+  const path = 'parent/' + token + '.json';
+  const url = 'https://api.github.com/repos/' + encodeURIComponent(cfg.user) + '/' + encodeURIComponent(cfg.repo) + '/contents/' + path;
+  try {
+    const r = await fetch(url, {
+      method: 'PUT', headers: ghApiHeaders(),
+      body: JSON.stringify({ message: 'parent snapshot ' + todayStr(), content: ghB64encode(JSON.stringify(data)) })
+    });
+    if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.message || ('HTTP ' + r.status)); }
+    if (old) await parentSnapshotRevoke(old.token, true);
+    parentLinksSave(parentLinksLoad().concat([{ token, cid, sid, name: data.__studentName, className: (data.classes[0] || {}).name || '', createdAt: todayStr() }]));
+    openParentLink(cid, sid);
+    toast('安全快照已生成，旧链接同时失效');
+  } catch (e) { toast('生成失败：' + e.message); }
+}
+function openParentLink(cid, sid){
+  const f = findStudentById(sid); if (!f) return toast('未找到该学生');
+  const link = parentLinksLoad().find(x => String(x.cid) === String(cid) && String(x.sid) === String(sid) && !x.revoked);
+  const url = link ? parentLinkUrl(link.token) : '';
+  const cfg = ghCfg();
+  openModal('🔗 家长查看链接 · ' + esc(f.s.name), `
+    <p class="muted" style="margin:0 0 10px">安全链接使用<b>随机不可猜令牌</b>，家长端只拉取<b>该学生一人的脱敏快照</b>，不会下载全班数据。</p>
+    <div class="gh-row"><label>查看链接</label><input id="pvLink" class="gh-in" readonly value="${esc(url)}" placeholder="点下方按钮生成" onfocus="this.select()"></div>
+    <div class="bat" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+      ${link ? `<button class="btn primary" onclick="const i=document.getElementById('pvLink');i.select();document.execCommand('copy');toast('链接已复制')">📋 复制链接</button>
+        <button class="btn" onclick="window.open(document.getElementById('pvLink').value,'_blank')">🔍 预览</button>` : ''}
+      <button class="btn ${link ? 'ghost' : 'primary'}" onclick="genParentSnapshot('${cid}','${sid}')">${link ? '🔄 重新生成（旧链接失效）' : '✨ 生成安全链接'}</button>
+      ${link ? `<button class="btn ghost" onclick="parentSnapshotRevoke('${esc(link.token)}').then(()=>openParentLink('${cid}','${sid}'))">🗑 撤销</button>` : ''}
+    </div>
+    <div class="hint" style="margin-top:10px">⚠️ 快照生成后不会自动更新。学生数据有变化、或需要换链接时，点「🔄 重新生成」即可；重新生成会让旧链接立即失效。</div>
+    <div class="hint">当前同步仓库：<b>${esc(cfg.user)}/${esc(cfg.repo)}</b> · 快照目录 <b>parent/</b>。令牌只保存在本机浏览器与链接本身。</div>
+  `, `<button class="btn primary" onclick="closeModal()">关闭</button>`, 560);
+}
+function parentRenderSnapshot(data, banner){
+  const c = document.getElementById('content');
+  if (!c) return;
+  const saved = state;
+  try {
+    state = data;
+    const cls = (data.classes || [])[0];
+    const sid = data.__studentId;
+    if (!cls) throw new Error('快照中缺少班级数据');
+    state.activeClassId = cls.id;
+    let last = null;
+    Object.keys((cls.students[0] || {}).records || {}).forEach(d => { if (!attIsRest(cls, d)) { if (!last || d > last) last = d; } });
+    state.activeDate = last || data.activeDate || todayStr();
+    const body = openStudentCard(sid, true);
+    state = saved;
+    c.innerHTML = `<div class="pv-banner">${banner}</div><div class="card" style="padding:16px">${body}</div>`;
+  } catch (e) { state = saved; c.innerHTML = '<div class="empty"><span class="ico">⚠️</span>快照格式不正确：' + esc(e && e.message ? e.message : e) + '</div>'; }
+}
+async function parentLoadByToken(token){
+  const cfg = ghCfg();
+  const url = 'https://api.github.com/repos/' + encodeURIComponent(cfg.user) + '/' + encodeURIComponent(cfg.repo) +
+    '/contents/parent/' + encodeURIComponent(token) + '.json';
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const data = JSON.parse(ghB64decode(j.content));
+    if (data.__parentToken !== token) throw new Error('链接令牌不匹配');
+    parentRenderSnapshot(data, `👀 家长查看模式 · 仅展示 <b>${esc(data.__studentName || '该学生')}</b> 的脱敏成长快照。本页面为只读。`);
+  } catch (e) {
+    const c = document.getElementById('content');
+    if (c) c.innerHTML = `<div class="empty"><span class="ico">🔗</span>链接无效或已撤销。<br><span class="muted">${esc(e && e.message ? e.message : e)}</span></div>`;
+  }
+}
+/* 旧版 ?s=&c= 链接仍可打开，但会提示老师尽快换成安全快照 */
 async function parentLoad(sid, cid){
   const c = document.getElementById('content');
   if (c) c.innerHTML = '<div class="empty"><span class="ico">⏳</span>正在加载该学生的成长档案…</div>';
@@ -6423,26 +6539,21 @@ async function parentLoad(sid, cid){
     if (!cls) throw new Error('未找到对应班级');
     const stu = cls.students.find(x => String(x.id) === String(sid));
     if (!stu) throw new Error('未找到对应学生');
-    // 用拉取到的数据临时驱动渲染（仅查看，不写回）
-    const saved = state; state = data;
-    state.activeClassId = cls.id;
-    // 取该生最近一条有记录（非休息日）的日期作为展示基准
-    let last = null;
-    Object.keys(stu.records || {}).forEach(d => { if (!(attIsRest(cls, d))) { if (!last || d > last) last = d; } });
-    state.activeDate = last || (data.activeDate || todayStr());
-    const body = openStudentCard(sid, true);
-    state = saved;
-    if (c) c.innerHTML = `<div class="pv-banner">👀 家长查看模式 · 仅展示 <b>${esc(stu.name)}</b> 的成长档案（数据来自老师最近一次云同步）。本页面为只读，无法修改。</div>
-      <div class="card" style="padding:16px">${body}</div>`;
+    parentRenderSnapshot(data, `⚠️ 旧版链接 · 仅展示 <b>${esc(stu.name)}</b>，但会从公开仓库下载全班数据。请让老师重新生成安全链接。`);
   } catch (e) {
-    if (c) c.innerHTML = `<div class="empty"><span class="ico">🔗</span>暂时无法加载该学生的数据。<br>
-      可能原因：老师尚未进行「GitHub 云同步」，或网络受限。<br>
-      <span class="muted">${esc(e && e.message ? e.message : e)}</span></div>`;
+    if (c) c.innerHTML = `<div class="empty"><span class="ico">🔗</span>暂时无法加载该学生的数据。<br><span class="muted">${esc(e && e.message ? e.message : e)}</span></div>`;
   }
 }
 function maybeParentView(){
   try {
     const p = new URLSearchParams(location.search);
+    const token = p.get('p');
+    if (token) {
+      ui.parentView = true;
+      document.body.classList.add('parent-mode');
+      parentLoadByToken(token);
+      return true;
+    }
     const sid = p.get('s'), cid = p.get('c');
     if (sid && cid) {
       ui.parentView = true;
