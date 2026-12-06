@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>课堂记录工作台</title>
 <!-- html2canvas: 延迟至 body 末尾加载，不阻塞首屏渲染 -->
 <!-- xlsx: 延迟至 body 末尾加载，不阻塞首屏渲染 -->
@@ -12445,7 +12446,7 @@ function exportBackup(){
   state.ldHistory.forEach(h => ld.push([h.studentName, h.className, h.label, h.extra || '', h.date, h.time]));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ld), '抽奖记录');
 
-  const json = JSON.stringify(state);
+  const json = JSON.stringify(syncSafeState());
   const CH = 30000, raw = [];
   for (let i = 0; i < json.length; i += CH) raw.push([json.slice(i, i + CH)]);
   if (!raw.length) raw.push(['{}']);
@@ -12490,6 +12491,12 @@ function importBackup(){
 
 /* -------- GitHub 云同步 -------- */
 const GH_CFG_KEY = 'wb_gh_cfg';
+/* 云同步 / 备份专用副本：AI Key 等本机密钥绝不写入公开仓库或导出文件 */
+function syncSafeState(){
+  const d = JSON.parse(JSON.stringify(state));
+  if (d.ai) delete d.ai.apiKey;
+  return d;
+}
 function ghCfg(){
   let c = {};
   try { c = JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}') || {}; } catch(e){ c = {}; }
@@ -12547,7 +12554,7 @@ async function ghSave(silent){
   if (!c.token) { if (!silent) ghSetStatus('⚠️ 请填写个人访问令牌 PAT'); return; }
   if (!silent) ghSetStatus('☁️ 正在保存到 GitHub…');
   try {
-    const content = ghB64encode(JSON.stringify(state));
+    const content = ghB64encode(JSON.stringify(syncSafeState()));
     let sha;
     try {
       const r = await fetch(ghContentUrl(), { headers: ghApiHeaders() });
@@ -12652,11 +12659,11 @@ function ghImportOld(){
         if (!parsed || !Array.isArray(parsed.classes)) throw new Error('旧数据格式不正确');
         if (!confirm('即将用旧链接的数据覆盖当前数据，确定继续？\n（建议先点「保存到云端」备份当前数据）')) return;
         localStorage.setItem(STORAGE_KEY, d.data);
-        if (d.ghcfg) { try { JSON.parse(d.ghcfg); localStorage.setItem('wb_gh_cfg', d.ghcfg); } catch (e) {} }
+        if (d.ghcfg) { try { const c = JSON.parse(d.ghcfg); c.token = ''; localStorage.setItem('wb_gh_cfg', JSON.stringify(c)); } catch (e) {} }
         state = parsed; normalizeState(); syncWeeklyExamStudents(); saveNow(true);
         renderSidebar(); renderMain();
         if (d.ghcfg) ghStartAutoSave();
-        ghImportStatus('✅ 已从旧链接导入数据（含云同步配置），页面已刷新');
+        ghImportStatus('✅ 已从旧链接导入数据（出于安全考虑，云同步令牌需在本机重新填写），页面已刷新');
         toast('已导入旧数据 ✅');
       } catch (e) { ghImportStatus('❌ 导入失败：' + e.message); }
     } else {
@@ -12746,14 +12753,21 @@ window.addEventListener('beforeunload', () => {
 
 /* 被其他源（如 benji.中国 导入旧数据）以 iframe 嵌入时，响应数据导出请求。
    仅当 URL 带 ?wb_import=1 时才回传，避免被普通嵌入滥取；token 握手防止混淆代理。 */
+const IMPORT_ORIGIN_OK = (o) => {
+  if (!o || o === 'null') return false;
+  if (/^https:\/\/(benji\.xn--fiqs8s|www\.benji\.xn--fiqs8s|rayn-cai\.github\.io|edu-workbench-94934\.app\.workbuddy\.host)$/i.test(o)) return true;
+  return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(o);
+};
 window.addEventListener('message', (ev) => {
   try {
     const d = ev.data;
     if (!d || d.type !== 'WB_IMPORT_REQ') return;
     if (new URLSearchParams(location.search).get('wb_import') !== '1') return;
+    if (!IMPORT_ORIGIN_OK(ev.origin)) return;      // 只响应自家域名，杜绝任意站点 iframe 套取数据
     let data = null, ghcfg = null;
     try { data = localStorage.getItem(STORAGE_KEY) || null; } catch (e) {}
     try { ghcfg = localStorage.getItem('wb_gh_cfg') || null; } catch (e) {}
+    if (ghcfg) { try { const c = JSON.parse(ghcfg); c.token = ''; ghcfg = JSON.stringify(c); } catch (e) { ghcfg = null; } }
     const src = ev.source;
     if (src && src.postMessage) src.postMessage({ type: 'WB_IMPORT_RES', token: d.token, data: data, ghcfg: ghcfg }, { targetOrigin: ev.origin });
   } catch (e) {}
