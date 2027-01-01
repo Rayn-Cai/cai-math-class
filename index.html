@@ -1655,7 +1655,7 @@ th.atc-d.we-sun small{color:var(--red)}
 .fb-tag b{color:var(--orange)}
 .fb-tag.pic{background:var(--accent-light);color:var(--accent-dark)}
 .fb-thumbs{display:flex;gap:5px;align-items:center;flex:0 0 auto}
-.fb-thumbs img{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:zoom-in}
+.fb-thumbs img{width:46px;height:46px;object-fit:contain;background:var(--surface-alt);border-radius:8px;border:1px solid var(--border);cursor:zoom-in}
 .fb-thumbs img:nth-child(n+3){display:none}
 .fb-missing{font-size:11px;color:var(--text-muted);white-space:nowrap}
 .fb-card-act{grid-column:2 / -1;display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--border)}
@@ -1731,10 +1731,14 @@ th.atc-d.we-sun small{color:var(--red)}
 .fb-img-btns label.album{background:var(--surface);color:var(--text);border:1px solid var(--border-strong)}
 .fb-img-btns input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .fb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px;margin-top:2px}
-.fb-cell{position:relative;border-radius:9px;overflow:hidden;border:1px solid var(--border);background:#fff;aspect-ratio:1}
-.fb-cell img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
+.fb-cell{position:relative;border-radius:9px;overflow:hidden;border:1px solid var(--border);background:var(--surface-alt);aspect-ratio:1}
+.fb-cell img{width:100%;height:100%;object-fit:contain;cursor:zoom-in;display:block}
 .fb-cell .fb-del{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.62);
   color:#fff;font-size:13px;line-height:22px;text-align:center;cursor:pointer}
+.fb-cell .fb-rst{position:absolute;bottom:3px;right:3px;min-width:22px;height:22px;padding:0 4px;border-radius:6px;
+  background:rgba(0,0,0,.62);color:#fff;font-size:12px;line-height:22px;text-align:center;cursor:pointer}
+.fb-crop-opt{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);cursor:pointer;font-weight:600}
+.fb-crop-opt input{accent-color:var(--accent);width:15px;height:15px;margin:0}
 .fb-cell .fb-mv{position:absolute;bottom:3px;left:3px;border-radius:5px;background:rgba(0,0,0,.58);color:#fff;
   font-size:11px;padding:1px 5px;cursor:pointer}
 /* 详情 / 家长端 / 长图 */
@@ -2402,6 +2406,7 @@ const ui = {
   fbStudent: '',      // 教学反馈：学生筛选
   fbType: '',         // 教学反馈：类型筛选
   fbDraft: null,      // 教学反馈：编辑器草稿（含待保存图片 key）
+  fbAutoCrop: true,   // 教学反馈：上传时自动内容感知裁剪（保护画面主体）
 };
 
 /* ===== AI 大模型配置常量（必须在 aiCfg/aiReady/renderSmart 之前声明，避免 TDZ） ===== */
@@ -6764,6 +6769,7 @@ const FB_DIMS = [
   { k:'mastery', label:'知识掌握' }, { k:'homework', label:'作业完成' }, { k:'attitude', label:'学习态度' }
 ];
 const FB_MAX_IMGS = 9;
+const fbOrigFiles = {};   // 仅本次会话保留原图，用于「↻ 还原」；不写入 state/IndexedDB
 const FB_TPL = {
   afterclass: { content:'本节学习内容：\n课堂完成情况：', highlight:'', improve:'', advice:'', comment:'' },
   stage:      { content:'本阶段学习主题：\n阶段目标达成：', highlight:'', improve:'', advice:'', comment:'' },
@@ -6967,7 +6973,96 @@ function fbFillFacts(){
   fbInsertPhrase('content', facts);
   toast('已引用该生近期真实数据');
 }
-function fbCompressFile(file, maxSide, quality){
+/* 找出包含 keep 比例能量的最窄区间（用于定位画面主体，避免盲目居中裁剪） */
+function fbContentSpan(arr, keep){
+  const n = arr.length;
+  let total = 0;
+  for (let i = 0; i < n; i++) total += arr[i];
+  if (total <= 0) return [0, n - 1];
+  const limit = total * keep;
+  let s = 0, e = 0, cur = 0, bestS = 0, bestE = n - 1, bestLen = n + 1;
+  while (e < n) {
+    cur += arr[e++];
+    while (cur >= limit && s < e) {
+      const len = e - s;
+      if (len < bestLen) { bestLen = len; bestS = s; bestE = e - 1; }
+      cur -= arr[s++];
+    }
+  }
+  return [bestS, bestE];
+}
+/* 内容感知安全裁剪：仅裁空白边、统一 4:3（横）/3:4（竖）；每侧最多 18%，超宽/超高照片不强制改比例 */
+function fbSmartCropRect(w, h, imgData){
+  try {
+    const aw = imgData.width, ah = imgData.height, d = imgData.data;
+    if (!aw || !ah || aw < 8 || ah < 8) return null;
+    const n = aw * ah, lum = new Float32Array(n);
+    let br = 0, bg = 0, bb = 0, bc = 0;
+    const step = Math.max(1, Math.floor(Math.min(aw, ah) / 40));
+    for (let y = 0; y < ah; y += step) for (let x = 0; x < aw; x += step) {
+      if (x > 2 && x < aw - 3 && y > 2 && y < ah - 3) continue;
+      const i = (y * aw + x) * 4;
+      br += d[i]; bg += d[i + 1]; bb += d[i + 2]; bc++;
+    }
+    br /= (bc || 1); bg /= (bc || 1); bb /= (bc || 1);
+    for (let p = 0; p < n; p++) {
+      const i = p * 4;
+      lum[p] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    }
+    const cols = new Float32Array(aw), rows = new Float32Array(ah);
+    let total = 0, cx = 0, cy = 0;
+    for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) {
+      const p = y * aw + x, i = p * 4;
+      const dist = Math.abs(d[i] - br) + Math.abs(d[i + 1] - bg) + Math.abs(d[i + 2] - bb);
+      const gx = x + 1 < aw ? Math.abs(lum[p + 1] - lum[p]) : 0;
+      const gy = y + 1 < ah ? Math.abs(lum[p + aw] - lum[p]) : 0;
+      const e = dist * 0.6 + (gx + gy) * 0.9;
+      cols[x] += e; rows[y] += e; total += e;
+      cx += e * x; cy += e * y;
+    }
+    if (total <= 0) return null;
+    cx /= total; cy /= total;
+    const sx = w / aw, sy = h / ah, maxTrim = 0.18;
+    const cs = fbContentSpan(cols, 0.92), rs = fbContentSpan(rows, 0.92);
+    const padX = Math.max(3, Math.round(aw * 0.07)), padY = Math.max(3, Math.round(ah * 0.07));
+    let bx0 = 0, bx1 = w, by0 = 0, by1 = h;
+    if (cs[1] - cs[0] + 1 < aw * 0.84) {
+      bx0 = Math.max(0, (cs[0] - padX) * sx);
+      bx1 = Math.min(w, (cs[1] + 1 + padX) * sx);
+      if (bx0 > w * maxTrim) bx0 = w * maxTrim;
+      if (bx1 < w * (1 - maxTrim)) bx1 = w * (1 - maxTrim);
+    }
+    if (rs[1] - rs[0] + 1 < ah * 0.84) {
+      by0 = Math.max(0, (rs[0] - padY) * sy);
+      by1 = Math.min(h, (rs[1] + 1 + padY) * sy);
+      if (by0 > h * maxTrim) by0 = h * maxTrim;
+      if (by1 < h * (1 - maxTrim)) by1 = h * (1 - maxTrim);
+    }
+    // 主体边界必须完整落在裁切框内；统一比例靠「向外扩空白」而非「向内切内容」
+    const target = w >= h ? 4 / 3 : 3 / 4;
+    const fullTrim = w / h > target ? 1 - (h * target) / w : 1 - (w / target) / h;
+    let rw = bx1 - bx0, rh = by1 - by0;
+    if (fullTrim <= 0.34) {
+      for (let i = 0; i < 3; i++) {
+        if (rw / rh > target) rh = Math.min(h, rw / target);
+        else rw = Math.min(w, rh * target);
+      }
+    }
+    // 允许定位的起点区间：保证 [bx0,bx1] × [by0,by1] 完全包含
+    const loX = Math.max(0, bx1 - rw), hiX = Math.min(bx0, w - rw);
+    const loY = Math.max(0, by1 - rh), hiY = Math.min(by0, h - rh);
+    const wantX = Math.max(loX, Math.min(hiX, cx * sx - rw / 2));
+    const wantY = Math.max(loY, Math.min(hiY, cy * sy - rh / 2));
+    const x0 = Math.round(Math.max(loX, Math.min(hiX, wantX)));
+    const y0 = Math.round(Math.max(loY, Math.min(hiY, wantY)));
+    const rect = { x: x0, y: y0, w: Math.round(rw), h: Math.round(rh) };
+    rect.w = Math.max(1, Math.min(rect.w, w - rect.x));
+    rect.h = Math.max(1, Math.min(rect.h, h - rect.y));
+    if (rect.w >= w * 0.97 && rect.h >= h * 0.97) return null;
+    return rect;
+  } catch (e) { return null; }
+}
+function fbCompressFile(file, maxSide, quality, opt){
   return new Promise(resolve => {
     if (!file || !/^image\//.test(file.type || '')) return resolve(null);
     const finish = b => resolve(b || null);
@@ -6979,13 +7074,24 @@ function fbCompressFile(file, maxSide, quality){
         try {
           const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
           if (!w || !h) { URL.revokeObjectURL(url); return finish(file); }
-          const scale = Math.min(1, (maxSide || 1280) / Math.max(w, h));
-          const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          let rect = null;
+          if (!opt || opt.crop !== false) {
+            try {
+              const aw = Math.min(96, w), ah = Math.max(1, Math.round(aw * h / w));
+              const ac = document.createElement('canvas'); ac.width = aw; ac.height = ah;
+              const actx = ac.getContext && ac.getContext('2d');
+              if (actx) { actx.drawImage(img, 0, 0, aw, ah); rect = fbSmartCropRect(w, h, actx.getImageData(0, 0, aw, ah)); }
+            } catch (e) { rect = null; }
+          }
+          const sw = rect ? rect.w : w, sh = rect ? rect.h : h;
+          const scale = Math.min(1, (maxSide || 1280) / Math.max(sw, sh));
+          const cw = Math.max(1, Math.round(sw * scale)), ch = Math.max(1, Math.round(sh * scale));
           const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-          const ctx = cv.getContext('2d');
+          const ctx = cv.getContext && cv.getContext('2d');
           if (!ctx) { URL.revokeObjectURL(url); return finish(file); }
           ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
-          ctx.drawImage(img, 0, 0, cw, ch);
+          if (rect) ctx.drawImage(img, rect.x, rect.y, rect.w, rect.h, 0, 0, cw, ch);
+          else ctx.drawImage(img, 0, 0, cw, ch);
           URL.revokeObjectURL(url);
           if (typeof cv.toBlob !== 'function') return finish(file);
           cv.toBlob(blob => {
@@ -7018,20 +7124,38 @@ async function fbPickImages(inputEl){
   const room = FB_MAX_IMGS - (ui.fbDraft.imgs || []).length;
   if (room <= 0) return toast('每条反馈最多 ' + FB_MAX_IMGS + ' 张图片');
   let added = 0;
+  const cropOn = ui.fbAutoCrop !== false;
   for (const f of files.slice(0, room)) {
     if (!/^image\//.test(f.type || '')) continue;
-    const blob = await fbCompressFile(f);
+    const blob = await fbCompressFile(f, 1280, 0.72, { crop: cropOn });
     if (!blob) continue;
     const key = 'fb_' + uid() + '_' + Math.floor(Math.random() * 1000000);
     try { await dbPut(key, blob); } catch (e) { toast('图片保存失败，请检查浏览器存储'); continue; }
+    fbOrigFiles[key] = f;
+    const ks = Object.keys(fbOrigFiles);
+    if (ks.length > 12) delete fbOrigFiles[ks[0]];
     let src = '';
     try { src = URL.createObjectURL(blob); } catch (e) {}
-    ui.fbDraft.imgs.push({ key, name: f.name || 'photo.jpg', size: blob.size || f.size || 0, src });
+    ui.fbDraft.imgs.push({ key, name: f.name || 'photo.jpg', size: blob.size || f.size || 0, src, cropped: cropOn });
     added++;
   }
   if (inputEl) inputEl.value = '';
   fbRenderImgGrid();
-  if (added) toast('已添加 ' + added + ' 张图片（已自动压缩）');
+  if (added) toast('已添加 ' + added + ' 张图片' + (cropOn ? '（已自动优化构图，保留主体）' : '（已自动压缩）'));
+}
+async function fbRestoreImg(key){
+  if (!ui.fbDraft) return;
+  const it = (ui.fbDraft.imgs || []).find(x => x.key === key);
+  const orig = fbOrigFiles[key];
+  if (!it || !orig) return toast('原图已不在本次会话中，请重新选择该照片');
+  const blob = await fbCompressFile(orig, 1280, 0.72, { crop: false });
+  if (!blob) return toast('还原失败');
+  try { await dbPut(key, blob); } catch (e) { return toast('保存还原图失败'); }
+  try { if (it.src) URL.revokeObjectURL(it.src); it.src = URL.createObjectURL(blob); } catch (e) {}
+  it.size = blob.size || it.size; it.cropped = false;
+  delete fbOrigFiles[key];
+  fbRenderImgGrid();
+  toast('已还原为完整原图（未裁剪）');
 }
 function fbRenderImgGrid(){
   const grid = document.getElementById('fbImgGrid');
@@ -7042,6 +7166,7 @@ function fbRenderImgGrid(){
   grid.innerHTML = imgs.map((it, i) =>
     `<div class="fb-cell"><img class="fb-grid-img" data-fb-key="${esc(it.key)}" src="${esc(it.src || '')}" alt="反馈图片" onclick="showImage(this.src)">
       <span class="fb-del" onclick="fbRemoveImg('${esc(it.key)}')" title="删除">×</span>
+      ${fbOrigFiles[it.key] ? `<span class="fb-rst" onclick="fbRestoreImg('${esc(it.key)}')" title="还原为未裁剪原图">↻</span>` : ''}
       ${i > 0 ? `<span class="fb-mv" onclick="fbMoveImg('${esc(it.key)}',-1)" title="前移">◀</span>` : ''}</div>`).join('');
   grid.querySelectorAll('.fb-grid-img').forEach(el => {
     if (el.getAttribute('src')) return;
@@ -7052,6 +7177,7 @@ function fbRenderImgGrid(){
 function fbRemoveImg(key){
   if (!ui.fbDraft) return;
   ui.fbDraft.imgs = (ui.fbDraft.imgs || []).filter(x => x.key !== key);
+  delete fbOrigFiles[key];
   dbDelete(key).catch(() => {});
   fbRenderImgGrid();
 }
@@ -7124,14 +7250,16 @@ function openFeedbackEditor(sid, fid){
     </div>
     <div class="fb-step fb-step-photo">
       <div class="fb-step-h"><span class="fb-step-no">4</span><b>📷 现场照片 / 作业实拍</b>
-        <span class="fb-step-tip">手机可直接拍照，自动压缩</span>
+        <span class="fb-step-tip">手机可直接拍照，自动优化构图并压缩</span>
         <span class="fb-img-count" id="fbImgCount">${(d.imgs || []).length}/${FB_MAX_IMGS}</span></div>
       <div class="fb-img-btns">
         <label class="cam">📷 拍照上传<input type="file" accept="image/*" capture="environment" onchange="fbPickImages(this)"></label>
         <label class="album">🖼️ 从相册选图<input type="file" accept="image/*" multiple onchange="fbPickImages(this)"></label>
       </div>
+      <label class="fb-crop-opt"><input type="checkbox" id="fbAutoCrop" ${ui.fbAutoCrop !== false ? 'checked' : ''} onchange="ui.fbAutoCrop=this.checked">
+        ☑ 自动裁掉多余空白、统一构图（智能保留画面主体，每边最多裁 18%）</label>
       <div class="fb-grid" id="fbImgGrid"></div>
-      <div class="hint">图片压缩后仅保存在本设备（IndexedDB），不上传第三方服务器；生成长图或家长链接时会随反馈呈现。</div>
+      <div class="hint">自动裁剪会识别作业 / 板书等主体位置，不会把边缘内容切掉；若需完整原图，可取消勾选或点图片右下角「↻」还原。图片仅保存在本设备（IndexedDB），不上传第三方服务器。</div>
     </div>
   </div>`, `<button class="btn" onclick="closeModal()">取消</button>
     <button class="btn primary" onclick="fbSave()">💾 保存反馈</button>`, 700);
@@ -7180,7 +7308,7 @@ function fbDelete(fid){
 }
 function fbDeleteNow(fid){
   const f = fbFind(fid); if (!f) return;
-  (f.imgs || []).forEach(it => dbDelete(it.key).catch(() => {}));
+  (f.imgs || []).forEach(it => { delete fbOrigFiles[it.key]; dbDelete(it.key).catch(() => {}); });
   state.feedbacks = (state.feedbacks || []).filter(x => String(x.id) !== String(fid));
   save(); closeModal(); renderMain(); toast('已删除该条教学反馈');
 }
