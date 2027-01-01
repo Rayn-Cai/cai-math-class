@@ -1607,96 +1607,153 @@ th.atc-d.we-sun small{color:var(--red)}
   .ov-grid, .pv-grid, .sc-stats{ grid-template-columns: repeat(2, 1fr); }
   .ov-card .ov-v{ font-size: 22px; }
 }
-/* ===== 教学反馈模块（独立 fb- 前缀） ===== */
-.fb-intro{background:linear-gradient(135deg,var(--accent-deep,#07392d),var(--accent,#0f6e56));color:#fff;
-  border-radius:var(--radius-lg);padding:14px 18px;margin-bottom:13px}
-.fb-intro h3{font-size:15px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:7px}
-.fb-intro p{font-size:12.5px;opacity:.92;line-height:1.7}
-.fb-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:13px}
-.fb-search{flex:1;min-width:180px;max-width:300px}
+/* ===== 教学反馈模块（独立 fb- 前缀 · 分层版式） ===== */
+.fb-page{display:flex;flex-direction:column;gap:14px}
+.fb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fb-h1{font-size:19px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px;letter-spacing:.2px}
+.fb-sub{font-size:12.5px;color:var(--text-muted);margin-top:4px;line-height:1.6}
+.fb-new{padding:9px 16px;font-size:14px}
+.fb-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fb-kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;
+  display:flex;align-items:baseline;gap:8px;border-left:3px solid var(--accent)}
+.fb-kpi b{font-size:21px;font-weight:800;color:var(--accent-dark);line-height:1}
+.fb-kpi span{font-size:12px;color:var(--text-secondary)}
+.fb-kpi.k2{border-left-color:var(--border-strong)} .fb-kpi.k2 b{color:var(--text)}
+.fb-kpi.k3{border-left-color:var(--orange)} .fb-kpi.k3 b{color:var(--orange)}
+.fb-kpi.k4{border-left-color:var(--sky)} .fb-kpi.k4 b{color:var(--sky)}
+.fb-toolbar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:9px 11px;
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.fb-search{flex:1;min-width:170px;max-width:320px}
 .fb-sel{min-height:36px;border:1px solid var(--border);border-radius:var(--radius-sm);padding:0 10px;background:var(--surface);font-size:13px}
-.fb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.fb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 15px;
-  display:flex;flex-direction:column;gap:9px;box-shadow:0 2px 10px rgba(7,57,45,.04)}
-.fb-card:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(7,57,45,.09)}
-.fb-card-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fb-count{margin-left:auto;font-size:12px;color:var(--text-muted)}
+/* 按日期分组时间线 */
+.fb-timeline{display:flex;flex-direction:column;gap:16px}
+.fb-day-h{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:13px;color:var(--text-secondary)}
+.fb-day-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-light)}
+.fb-day-h b{color:var(--text);font-size:13.5px}
+.fb-day-n{font-size:11px;color:var(--text-muted);background:var(--surface-alt);border-radius:99px;padding:1px 8px}
+.fb-day-line{flex:1;height:1px;background:var(--border)}
+.fb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px}
+.fb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px 14px;
+  display:grid;grid-template-columns:38px 1fr auto;gap:11px;align-items:start;cursor:pointer;transition:.15s}
+.fb-card:hover{border-color:var(--accent);box-shadow:0 5px 16px rgba(7,57,45,.09);transform:translateY(-1px)}
+.fb-avatar{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+  color:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fb-card-main{min-width:0}
+.fb-card-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .fb-nm{font-size:15px;font-weight:800;color:var(--text)}
 .fb-type{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--accent-light);color:var(--accent-dark)}
-.fb-date{margin-left:auto;font-size:11.5px;color:var(--text-muted)}
-.fb-meta{font-size:12px;color:var(--text-secondary);line-height:1.6}
-.fb-dims{display:flex;flex-wrap:wrap;gap:6px}
-.fb-dim{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--surface-alt);color:var(--text-secondary)}
-.fb-dim b{color:var(--accent-dark)}
-.fb-excerpt{font-size:12.5px;color:var(--text-secondary);line-height:1.7;white-space:pre-wrap;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.fb-thumbs{display:flex;gap:6px;flex-wrap:wrap}
-.fb-thumbs img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:zoom-in}
-.fb-missing{width:54px;height:54px;border-radius:8px;background:var(--surface-alt);border:1px dashed var(--border-strong);
-  display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-muted)}
-.fb-card-f{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border)}
-.fb-card-f .btn{padding:5px 9px;font-size:12px;min-height:30px}
-/* 编辑器 */
+.fb-type.t-praise{background:var(--yellow-light);color:var(--yellow)}
+.fb-type.t-homework{background:var(--orange-light);color:var(--orange)}
+.fb-type.t-remind{background:var(--red-light);color:var(--red)}
+.fb-type.t-stage{background:var(--surface-alt);color:var(--text-secondary)}
+.fb-topic{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fb-excerpt{font-size:12.5px;color:var(--text-secondary);line-height:1.65;margin-top:6px;white-space:pre-wrap;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fb-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+.fb-tag{font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--surface-alt);color:var(--text-secondary)}
+.fb-tag b{color:var(--orange)}
+.fb-tag.pic{background:var(--accent-light);color:var(--accent-dark)}
+.fb-thumbs{display:flex;gap:5px;align-items:center;flex:0 0 auto}
+.fb-thumbs img{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:zoom-in}
+.fb-thumbs img:nth-child(n+3){display:none}
+.fb-missing{font-size:11px;color:var(--text-muted);white-space:nowrap}
+.fb-card-act{grid-column:2 / -1;display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--border)}
+.fb-card-act .btn{padding:4px 10px;font-size:11.5px;min-height:28px}
+/* 分区编辑器 */
 .fb-form{display:flex;flex-direction:column;gap:12px}
+.fb-step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;
+  display:flex;flex-direction:column;gap:10px}
+.fb-step-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.fb-step-no{width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fb-step-h b{font-size:13.5px;color:var(--text)}
+.fb-step-tip{font-size:11.5px;color:var(--text-muted)}
+.fb-step-act{margin-left:auto;font-size:11.5px;color:var(--accent-dark);background:var(--accent-light);
+  border-radius:99px;padding:4px 10px;cursor:pointer;font-weight:700}
 .fb-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .fb-row.two{grid-template-columns:repeat(2,1fr)}
 .fb-fld{display:flex;flex-direction:column;gap:4px;min-width:0}
 .fb-fld label,.fb-sec-t{font-size:12px;font-weight:700;color:var(--text-secondary)}
 .fb-fld input,.fb-fld select,.fb-fld textarea{width:100%;border:1px solid var(--border);border-radius:var(--radius-sm);
   padding:8px 10px;background:var(--surface);font-size:14px;min-height:38px}
-.fb-fld textarea{min-height:64px;resize:vertical;line-height:1.65}
+.fb-fld textarea{min-height:60px;resize:vertical;line-height:1.65}
 .fb-fld input:focus,.fb-fld select:focus,.fb-fld textarea:focus{border-color:var(--accent)}
-.fb-dims-box{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px}
-.fb-dims-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:7px}
-.fb-rate-item{text-align:center;font-size:11.5px;color:var(--text-secondary)}
+.fb-dims-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.fb-rate-item{text-align:center;font-size:11.5px;color:var(--text-secondary);background:var(--surface-alt);
+  border:1px solid var(--border);border-radius:8px;padding:6px 2px}
 .fb-stars{display:flex;justify-content:center;gap:1px;margin-top:3px}
-.fb-star{font-size:17px;line-height:1;color:var(--border-strong);padding:1px;cursor:pointer}
+.fb-star{font-size:16px;line-height:1;color:var(--border-strong);padding:1px;cursor:pointer}
 .fb-star.on{color:var(--orange)}
-.fb-tpl-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--text-muted)}
+.fb-tpl-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--text-muted)}
 .fb-chip{font-size:11.5px;padding:4px 9px;border-radius:99px;background:var(--surface-alt);border:1px solid var(--border);
   color:var(--text-secondary);cursor:pointer}
 .fb-chip:hover{border-color:var(--accent);color:var(--accent-dark);background:var(--accent-light)}
-.fb-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
-.fb-img-box{border:1px dashed var(--border-strong);border-radius:var(--radius);padding:12px;background:var(--surface-alt)}
-.fb-img-head{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:9px}
-.fb-img-btns{display:flex;gap:8px;flex-wrap:wrap}
-.fb-img-btns label{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;
-  border-radius:var(--radius-sm);font-size:13.5px;font-weight:700;cursor:pointer;position:relative;overflow:hidden}
-.fb-img-btns label.cam{background:var(--accent);color:#fff}
+.fb-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.fb-chips.off{display:none}
+/* 语义内容块：亮点 / 待提升 / 建议 */
+.fb-blk{border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);
+  padding:9px 11px;background:var(--accent-soft)}
+.fb-blk.good{border-left-color:var(--green);background:var(--green-light)}
+.fb-blk.warn{border-left-color:var(--orange);background:var(--orange-light)}
+.fb-blk.tip{border-left-color:var(--yellow);background:var(--yellow-light)}
+.fb-blk-h{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--text);margin-bottom:6px}
+.fb-blk-h .fb-mini{margin-left:auto;font-size:11px;font-weight:700;color:var(--accent-dark);cursor:pointer;
+  background:rgba(255,255,255,.75);border-radius:99px;padding:2px 9px;border:1px solid rgba(0,0,0,.06)}
+.fb-blk textarea{background:rgba(255,255,255,.85)}
+/* 照片上传分区 */
+.fb-step-photo{border-style:dashed;border-color:var(--border-strong);background:var(--surface-alt)}
+.fb-img-head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text-secondary)}
+.fb-img-count{margin-left:auto;font-size:12px;color:var(--accent-dark);font-weight:800}
+.fb-img-btns{display:flex;gap:9px;flex-wrap:wrap}
+.fb-img-btns label{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 18px;
+  border-radius:var(--radius-sm);font-size:14px;font-weight:800;cursor:pointer;position:relative;overflow:hidden}
+.fb-img-btns label.cam{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(15,110,86,.22)}
 .fb-img-btns label.album{background:var(--surface);color:var(--text);border:1px solid var(--border-strong)}
 .fb-img-btns input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.fb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.fb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px;margin-top:2px}
 .fb-cell{position:relative;border-radius:9px;overflow:hidden;border:1px solid var(--border);background:#fff;aspect-ratio:1}
 .fb-cell img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
 .fb-cell .fb-del{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.62);
   color:#fff;font-size:13px;line-height:22px;text-align:center;cursor:pointer}
 .fb-cell .fb-mv{position:absolute;bottom:3px;left:3px;border-radius:5px;background:rgba(0,0,0,.58);color:#fff;
   font-size:11px;padding:1px 5px;cursor:pointer}
-.fb-size{font-size:10px;color:var(--text-muted);text-align:center;padding:2px 0}
 /* 详情 / 家长端 / 长图 */
 .fb-detail{display:flex;flex-direction:column;gap:12px}
-.fb-detail h4,.fb-pv h4{font-size:13px;font-weight:800;color:var(--accent-dark);margin-bottom:4px}
+.fb-hero{background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--border);
+  border-left:4px solid var(--accent);border-radius:var(--radius);padding:13px 15px}
+.fb-hero-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fb-hero-meta{font-size:12px;color:var(--text-secondary);margin-top:6px}
+.fb-detail h4,.fb-pv h4{font-size:13px;font-weight:800;color:var(--accent-dark);margin-bottom:8px}
+.fb-sec-label{font-size:12px;font-weight:800;color:var(--text-secondary);margin-bottom:6px;display:flex;align-items:center;gap:5px}
 .fb-txt{font-size:13.5px;line-height:1.8;color:var(--text);white-space:pre-wrap;word-break:break-word}
-.fb-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.fb-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:7px}
 .fb-gal img{width:100%;border-radius:9px;border:1px solid var(--border);cursor:zoom-in;display:block}
 .fb-pv{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:15px 16px;margin-bottom:12px}
-.fb-pv-item{border-top:1px solid var(--border);padding-top:12px;margin-top:12px}
-.fb-pv-item:first-of-type{border-top:none;padding-top:0;margin-top:0}
+.fb-pv-item{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-top:10px}
+.fb-pv-item:first-of-type{margin-top:0}
 .fb-shot{position:fixed;left:-10000px;top:0;width:560px;background:#fff;padding:26px;color:#0f1b24;
   font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;z-index:-1}
-.fb-shot-h{border-bottom:2px solid var(--accent);padding-bottom:12px;margin-bottom:14px}
-.fb-shot-h .t{font-size:20px;font-weight:800;color:var(--accent-dark)}
+.fb-shot-h{background:#eef6f3;border-left:4px solid #0f6e56;border-radius:9px;padding:14px 16px;margin-bottom:15px}
+.fb-shot-h .t{font-size:20px;font-weight:800;color:#0c5441}
 .fb-shot-h .s{font-size:13px;color:#3a4a57;margin-top:5px}
-.fb-shot-blk{margin-bottom:12px}
-.fb-shot-blk .k{font-size:12.5px;font-weight:800;color:var(--accent-dark);margin-bottom:3px}
+.fb-shot-blk{border-radius:8px;padding:10px 13px;margin-bottom:10px;background:#f8fafb;border-left:3px solid #c2cdd5}
+.fb-shot-blk.good{background:#f0fdf4;border-left-color:#16a34a}
+.fb-shot-blk.warn{background:#fff7ed;border-left-color:#ea7c1c}
+.fb-shot-blk.tip{background:#fefce8;border-left-color:#ca8a04}
+.fb-shot-blk .k{font-size:12.5px;font-weight:800;color:#0c5441;margin-bottom:3px}
 .fb-shot-blk .v{font-size:13.5px;line-height:1.75;white-space:pre-wrap}
 .fb-shot-foot{border-top:1px dashed #c2cdd5;margin-top:16px;padding-top:10px;font-size:11.5px;color:#7c8a96;text-align:center}
 @media(max-width:720px){
+  .fb-kpis{grid-template-columns:repeat(2,1fr)}
   .fb-row,.fb-row.two{grid-template-columns:1fr}
   .fb-dims-grid{grid-template-columns:repeat(2,1fr)}
-  .fb-list{grid-template-columns:1fr}
+  .fb-cards{grid-template-columns:1fr}
+  .fb-thumbs{display:none}
   .fb-search{max-width:none;width:100%}
-  .fb-card-f .btn{flex:1;min-height:36px}
+  .fb-card-act .btn{flex:1;min-height:34px}
   .fb-img-btns label{flex:1}
+  .fb-step{padding:11px 12px}
 }
 /* ===== 积分闭环：小卖部 / 兑换 ===== */
 .shop-wrap{display:flex;flex-direction:column;gap:12px}
@@ -6752,9 +6809,27 @@ function fbSummaryText(f){
 function fbThumbHtml(f){
   const imgs = f.imgs || [];
   if (!imgs.length) return '';
-  return `<div class="fb-thumbs">${imgs.slice(0, 5).map(it =>
-    `<img class="fb-thumb" data-fb-key="${esc(it.key)}" src="" alt="反馈图片" onclick="fbOpenImgByKey('${esc(it.key)}')">`).join('')
-    + (imgs.length > 5 ? `<span class="fb-missing">+${imgs.length - 5}</span>` : '')}</div>`;
+  return `<div class="fb-thumbs">${imgs.slice(0, 2).map(it =>
+    `<img class="fb-thumb" data-fb-key="${esc(it.key)}" src="" alt="反馈图片" onclick="event.stopPropagation();fbOpenImgByKey('${esc(it.key)}')">`).join('')
+    + (imgs.length > 2 ? `<span class="fb-missing">+${imgs.length - 2}</span>` : '')}</div>`;
+}
+function fbDayLabel(d){
+  const t = todayStr();
+  if (d === t) return '今天 · ' + d.slice(5).replace('-', '/');
+  if (d === shiftDate(t, -1)) return '昨天 · ' + d.slice(5).replace('-', '/');
+  const p = String(d).split('-');
+  return (p[0] === t.slice(0, 4) ? '' : p[0] + '年') + (p[1] || '') + '月' + (p[2] || '') + '日';
+}
+function fbGroupByDate(list){
+  const m = {};
+  list.forEach(f => { const d = f.date || '未填日期'; (m[d] = m[d] || []).push(f); });
+  return Object.keys(m).sort().reverse().map(d => ({ date:d, items:m[d] }));
+}
+function fbCardScoreTag(f){
+  const sc = f.scores || {}, vals = FB_DIMS.map(d => +sc[d.k] || 0).filter(v => v > 0);
+  if (!vals.length) return '';
+  const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+  return `<span class="fb-tag">★ <b>${avg}</b> · 已评 ${vals.length} 项</span>`;
 }
 function renderFeedback(){
   const all = state.feedbacks || [];
@@ -6762,35 +6837,55 @@ function renderFeedback(){
   const students = [];
   state.classes.forEach(c => (c.students || []).forEach(s => students.push({ sid:s.id, name:s.name, cname:c.name })));
   const opts = students.map(x => `<option value="${esc(x.sid)}" ${String(ui.fbStudent || '') === String(x.sid) ? 'selected' : ''}>${esc(x.name)} · ${esc(x.cname)}</option>`).join('');
-  return `<div class="fb-intro">
-      <h3>📝 教学反馈 · 单独发给家长</h3>
-      <p>一份让家长看得懂、用得上的反馈：<b>先说看得见的亮点</b> → <b>用照片 / 作业做证据</b> → <b>给 1~2 条在家就能做的建议</b>。手机可直接拍照上传，支持一键生成反馈长图或安全家长链接。</p>
+  const month = todayStr().slice(0, 7);
+  const kMonth = all.filter(f => String(f.date || '').slice(0, 7) === month).length;
+  const kPhoto = all.filter(f => (f.imgs || []).length > 0).length;
+  const kStu = new Set(all.map(f => String(f.sid))).size;
+  const groups = fbGroupByDate(list);
+  return `<div class="fb-page">
+    <div class="fb-head">
+      <div><div class="fb-h1">📝 教学反馈</div>
+        <div class="fb-sub">看得见的亮点 · 照片为证 · 可执行的建议 —— 单独发给每一位家长</div></div>
+      <button class="btn primary fb-new" onclick="openFeedbackEditor(ui.fbStudent || '')">＋ 写教学反馈</button>
     </div>
-    <div class="fb-bar">
+    <div class="fb-kpis">
+      <div class="fb-kpi"><b>${kMonth}</b><span>本月反馈</span></div>
+      <div class="fb-kpi k2"><b>${all.length}</b><span>累计反馈</span></div>
+      <div class="fb-kpi k3"><b>${kPhoto}</b><span>含现场照片</span></div>
+      <div class="fb-kpi k4"><b>${kStu}</b><span>已覆盖学生</span></div>
+    </div>
+    <div class="fb-toolbar">
       <input class="inp fb-search" id="fbSearch" data-fk="fbSearch" placeholder="🔍 搜索学生 / 课题 / 反馈内容…" value="${esc(ui.fbSearch || '')}" oninput="liveSearch('fbSearch',this.value)">
       <select class="fb-sel" onchange="ui.fbStudent=this.value;renderMain()"><option value="">全部学生</option>${opts}</select>
       <select class="fb-sel" onchange="ui.fbType=this.value;renderMain()"><option value="">全部类型</option>${FB_TYPES.map(t => `<option value="${t.k}" ${ui.fbType === t.k ? 'selected' : ''}>${t.icon} ${t.label}</option>`).join('')}</select>
-      <button class="btn primary" onclick="openFeedbackEditor(ui.fbStudent || '')">＋ 写教学反馈</button>
+      <span class="fb-count">${list.length !== all.length ? '筛选 ' + list.length + ' / ' + all.length + ' 条' : '按日期排列 · 共 ' + all.length + ' 条'}</span>
     </div>
-    ${all.length ? `<div class="muted" style="font-size:12px;margin-bottom:9px">共 ${all.length} 条反馈${list.length !== all.length ? '，当前筛选 ' + list.length + ' 条' : ''}</div>` : ''}
-    ${list.length ? `<div class="fb-list">` + list.map(f => {
-      const t = fbTypeMeta(f.type), dims = fbDimsHtml(f);
-      return `<div class="fb-card">
-        <div class="fb-card-h"><span class="fb-nm">${esc(fbStudentName(f.sid) || '未关联学生')}</span>
-          <span class="fb-type">${t.icon} ${t.label}</span><span class="fb-date">${esc(f.date || '')}</span></div>
-        <div class="fb-meta">${esc(f.topic || '未填写课题')}${f.teacher ? ' · ' + esc(f.teacher) : ''}${f.imgs && f.imgs.length ? ' · 📷 ' + f.imgs.length + ' 张' : ''}</div>
-        ${dims ? `<div class="fb-dims">${dims}</div>` : ''}
-        <div class="fb-excerpt">${esc(fbSummaryText(f) || '（暂无文字内容，查看图片）')}</div>
-        ${fbThumbHtml(f)}
-        <div class="fb-card-f">
-          <button class="btn primary" onclick="openFeedbackDetail('${esc(f.id)}')">👀 查看</button>
-          <button class="btn" onclick="openFeedbackEditor(null,'${esc(f.id)}')">✏️ 编辑</button>
-          <button class="btn" onclick="fbExportImage('${esc(f.id)}')">🖼️ 长图</button>
-          <button class="btn" onclick="fbCopyText('${esc(f.id)}')">📋 文字</button>
-          <button class="btn ghost" onclick="fbDelete('${esc(f.id)}')">🗑️</button>
-        </div>
-      </div>`;
-    }).join('') + `</div>` : `<div class="empty"><span class="ico">📝</span>${all.length ? '没有匹配的反馈' : '还没有教学反馈，点右上角「＋ 写教学反馈」开始记录'}</div>`}`;
+    ${list.length ? `<div class="fb-timeline">` + groups.map(g => `<div class="fb-day">
+      <div class="fb-day-h"><span class="fb-day-dot"></span><b>${esc(fbDayLabel(g.date))}</b>
+        <span class="fb-day-n">${g.items.length} 条</span><span class="fb-day-line"></span></div>
+      <div class="fb-cards">` + g.items.map(f => {
+        const t = fbTypeMeta(f.type);
+        const name = fbStudentName(f.sid) || '未关联学生';
+        const lead = f.highlight || f.content || f.advice || f.improve || f.comment || '（暂无文字，查看照片）';
+        return `<div class="fb-card" onclick="openFeedbackDetail('${esc(f.id)}')">
+          <div class="fb-avatar">${esc(name.slice(0, 1))}</div>
+          <div class="fb-card-main">
+            <div class="fb-card-top"><span class="fb-nm">${esc(name)}</span>
+              <span class="fb-type t-${esc(f.type)}">${t.icon} ${t.label}</span></div>
+            <div class="fb-topic">${esc(f.topic || '未填写课题')}${f.teacher ? ' · ' + esc(f.teacher) : ''}</div>
+            <div class="fb-excerpt">${esc(lead)}</div>
+            <div class="fb-tags">${fbCardScoreTag(f)}${(f.imgs || []).length ? `<span class="fb-tag pic">📷 ${f.imgs.length} 张照片</span>` : ''}</div>
+          </div>
+          ${fbThumbHtml(f)}
+          <div class="fb-card-act" onclick="event.stopPropagation()">
+            <button class="btn primary" onclick="fbExportImage('${esc(f.id)}')">🖼️ 生成长图</button>
+            <button class="btn" onclick="fbCopyText('${esc(f.id)}')">📋 复制文字</button>
+            <button class="btn ghost" style="margin-left:auto" onclick="openFeedbackDetail('${esc(f.id)}')">查看详情 →</button>
+          </div>
+        </div>`;
+      }).join('') + `</div></div>`).join('') + `</div>`
+      : `<div class="empty"><span class="ico">📝</span>${all.length ? '没有匹配的反馈，换个关键词或筛选条件试试' : '还没有教学反馈，点右上角「＋ 写教学反馈」开始记录'}</div>`}
+  </div>`;
 }
 function hydrateFeedbackThumbs(){
   document.querySelectorAll('.fb-thumb[data-fb-key]').forEach(el => {
@@ -6817,6 +6912,12 @@ function fbInsertPhrase(k, txt){
   ui.fbDraft[k] = cur ? cur + '\n' + txt : txt;
   const el = document.getElementById('fbFld_' + k);
   if (el) el.value = ui.fbDraft[k];
+  const box = document.getElementById('fbPhrases_' + k);
+  if (box) box.classList.add('off');
+}
+function fbTogglePhrases(k){
+  const box = document.getElementById('fbPhrases_' + k);
+  if (box) box.classList.toggle('off');
 }
 function fbApplyTpl(){
   if (!ui.fbDraft) return;
@@ -6947,39 +7048,55 @@ function openFeedbackEditor(sid, fid){
   const dimsHtml = FB_DIMS.map(x => `<div class="fb-rate-item">${esc(x.label)}
     <div class="fb-stars" id="fbStars_${x.k}">${[1,2,3,4,5].map(i =>
       `<span class="fb-star ${i <= (+d.scores[x.k] || 0) ? 'on' : ''}" onclick="fbStarSet('${x.k}',${i})">★</span>`).join('')}</div></div>`).join('');
-  const field = (k, label, ph, rows) => `<div class="fb-fld"><label>${label}</label>
-    <textarea id="fbFld_${k}" rows="${rows || 2}" placeholder="${esc(ph)}" oninput="fbFieldSet('${k}',this.value)">${esc(d[k] || '')}</textarea>
-    <div class="fb-chips">${(FB_PHRASES[k] || []).map(p => `<span class="fb-chip" onclick="fbInsertPhrase('${k}',this.getAttribute('data-t'))" data-t="${esc(p)}">＋${esc(p)}</span>`).join('')}</div></div>`;
+  const blk = (k, title, ph, tone) => `<div class="fb-blk ${tone}">
+    <div class="fb-blk-h"><span>${title}</span>${(FB_PHRASES[k] || []).length ? `<span class="fb-mini" onclick="fbTogglePhrases('${k}')">＋ 常用语</span>` : ''}</div>
+    <div class="fb-fld"><textarea id="fbFld_${k}" rows="2" placeholder="${esc(ph)}" oninput="fbFieldSet('${k}',this.value)">${esc(d[k] || '')}</textarea></div>
+    <div class="fb-chips off" id="fbPhrases_${k}">${(FB_PHRASES[k] || []).map(p =>
+      `<span class="fb-chip" onclick="fbInsertPhrase('${k}',this.getAttribute('data-t'))" data-t="${esc(p)}">＋${esc(p)}</span>`).join('')}</div></div>`;
   openModal(old ? '✏️ 编辑教学反馈' : '📝 写教学反馈', `<div class="fb-form">
-    <div class="fb-row">
-      <div class="fb-fld"><label>学生 *</label><select id="fbSid" onchange="fbFieldSet('sid',this.value)">${sidOpts}</select></div>
-      <div class="fb-fld"><label>反馈日期</label><input type="date" id="fbDate" value="${esc(d.date || todayStr())}" oninput="fbFieldSet('date',this.value)"></div>
-      <div class="fb-fld"><label>反馈类型</label><select id="fbType" onchange="fbFieldSet('type',this.value)">${FB_TYPES.map(t =>
-        `<option value="${t.k}" ${d.type === t.k ? 'selected' : ''}>${t.icon} ${t.label}</option>`).join('')}</select></div>
+    <div class="fb-step">
+      <div class="fb-step-h"><span class="fb-step-no">1</span><b>写给谁</b>
+        <span class="fb-step-tip">选定学生与反馈类型</span></div>
+      <div class="fb-row">
+        <div class="fb-fld"><label>学生 *</label><select id="fbSid" onchange="fbFieldSet('sid',this.value)">${sidOpts}</select></div>
+        <div class="fb-fld"><label>反馈日期</label><input type="date" id="fbDate" value="${esc(d.date || todayStr())}" oninput="fbFieldSet('date',this.value)"></div>
+        <div class="fb-fld"><label>反馈类型</label><select id="fbType" onchange="fbFieldSet('type',this.value)">${FB_TYPES.map(t =>
+          `<option value="${t.k}" ${d.type === t.k ? 'selected' : ''}>${t.icon} ${t.label}</option>`).join('')}</select></div>
+      </div>
+      <div class="fb-row two">
+        <div class="fb-fld"><label>课程 / 课题</label><input id="fbTopic" value="${esc(d.topic || '')}" placeholder="如：一次函数图像与性质" oninput="fbFieldSet('topic',this.value)"></div>
+        <div class="fb-fld"><label>授课老师</label><input id="fbTeacher" value="${esc(d.teacher || '')}" placeholder="老师姓名" oninput="fbFieldSet('teacher',this.value)"></div>
+      </div>
     </div>
-    <div class="fb-row two">
-      <div class="fb-fld"><label>课程 / 课题</label><input id="fbTopic" value="${esc(d.topic || '')}" placeholder="如：一次函数图像与性质" oninput="fbFieldSet('topic',this.value)"></div>
-      <div class="fb-fld"><label>授课老师</label><input id="fbTeacher" value="${esc(d.teacher || '')}" placeholder="老师姓名" oninput="fbFieldSet('teacher',this.value)"></div>
+    <div class="fb-step">
+      <div class="fb-step-h"><span class="fb-step-no">2</span><b>课堂观察</b>
+        <span class="fb-step-tip">点击星星评分，用事实说话</span>
+        <span class="fb-step-act" onclick="fbFillFacts()">📊 引用该生近期数据</span></div>
+      <div class="fb-dims-grid">${dimsHtml}</div>
+      <div class="fb-fld"><label>本节学习内容 / 观察事实</label>
+        <textarea id="fbFld_content" rows="2" placeholder="今天学了什么？完成情况如何？尽量写具体事实，而非笼统评价" oninput="fbFieldSet('content',this.value)">${esc(d.content || '')}</textarea></div>
+      <div class="fb-tpl-bar"><span>套用结构模板：</span>${FB_TYPES.map(t =>
+        `<span class="fb-chip" onclick="ui.fbDraft.type='${t.k}';var s=document.getElementById('fbType');if(s)s.value='${t.k}';fbApplyTpl()">${t.icon} ${t.label}</span>`).join('')}</div>
     </div>
-    <div class="fb-dims-box"><div class="fb-sec-t">课堂表现评价（点击星星评分，可不评）</div>
-      <div class="fb-dims-grid">${dimsHtml}</div></div>
-    <div class="fb-tpl-bar"><span>快捷模板：</span>${FB_TYPES.map(t =>
-      `<span class="fb-chip" onclick="ui.fbDraft.type='${t.k}';var s=document.getElementById('fbType');if(s)s.value='${t.k}';fbApplyTpl()">${t.icon} ${t.label}</span>`).join('')}
-      <span class="fb-chip" onclick="fbFillFacts()">📊 引用该生近期数据</span></div>
-    ${field('content', '本节学习内容 / 观察事实', '今天学了什么？完成情况如何？尽量写具体事实，而非笼统评价', 2)}
-    ${field('highlight', '✅ 亮点与进步（先肯定）', '例如：能主动举手讲解思路，步骤书写比上周规范', 2)}
-    ${field('improve', '📌 待提升 / 需要关注', '例如：文字题读题漏条件，计算偶有跳步', 2)}
-    ${field('advice', '💡 家校配合建议（可执行的 1~2 条）', '例如：每天 10 分钟复看错题，请提醒按步骤书写', 2)}
-    <div class="fb-fld"><label>老师综合评语（可选，将显示在反馈末尾）</label>
-      <textarea id="fbFld_comment" rows="2" placeholder="一段温和、具体、有鼓励的话" oninput="fbFieldSet('comment',this.value)">${esc(d.comment || '')}</textarea></div>
-    <div class="fb-img-box">
-      <div class="fb-img-head"><span>📷 现场照片 / 作业实拍（手机可直接拍照上传）</span><span id="fbImgCount">${(d.imgs || []).length}/${FB_MAX_IMGS}</span></div>
+    <div class="fb-step">
+      <div class="fb-step-h"><span class="fb-step-no">3</span><b>反馈内容</b>
+        <span class="fb-step-tip">先肯定 → 再指出 → 给可执行的建议</span></div>
+      ${blk('highlight', '✅ 亮点与进步（先肯定）', '例如：能主动举手讲解思路，步骤书写比上周规范', 'good')}
+      ${blk('improve', '📌 待提升 / 需要关注', '例如：文字题读题漏条件，计算偶有跳步', 'warn')}
+      ${blk('advice', '💡 家校配合建议（1~2 条）', '例如：每天 10 分钟复看错题，请提醒按步骤书写', 'tip')}
+      <div class="fb-fld"><label>💬 老师寄语（可选）</label>
+        <textarea id="fbFld_comment" rows="2" placeholder="一段温和、具体、有鼓励的话" oninput="fbFieldSet('comment',this.value)">${esc(d.comment || '')}</textarea></div>
+    </div>
+    <div class="fb-step fb-step-photo">
+      <div class="fb-step-h"><span class="fb-step-no">4</span><b>📷 现场照片 / 作业实拍</b>
+        <span class="fb-step-tip">手机可直接拍照，自动压缩</span>
+        <span class="fb-img-count" id="fbImgCount">${(d.imgs || []).length}/${FB_MAX_IMGS}</span></div>
       <div class="fb-img-btns">
         <label class="cam">📷 拍照上传<input type="file" accept="image/*" capture="environment" onchange="fbPickImages(this)"></label>
         <label class="album">🖼️ 从相册选图<input type="file" accept="image/*" multiple onchange="fbPickImages(this)"></label>
       </div>
       <div class="fb-grid" id="fbImgGrid"></div>
-      <div class="hint" style="margin-top:8px">图片自动压缩后仅保存在本设备（IndexedDB），不上传第三方服务器；生成家长链接或反馈长图时会随反馈一起呈现。</div>
+      <div class="hint">图片压缩后仅保存在本设备（IndexedDB），不上传第三方服务器；生成长图或家长链接时会随反馈呈现。</div>
     </div>
   </div>`, `<button class="btn" onclick="closeModal()">取消</button>
     <button class="btn primary" onclick="fbSave()">💾 保存反馈</button>`, 700);
@@ -7042,23 +7159,30 @@ function fbPhotoHtml(f, imgMap){
       : `<img data-fb-key="${esc(it.key)}" src="" alt="反馈图片" onclick="fbOpenImgByKey('${esc(it.key)}')">`;
   }).join('') + `</div>`;
 }
-function fbBlock(k, title, txt){
+function fbBlock(k, title, txt, tone){
   if (!txt) return '';
-  return `<div class="fb-shot-blk"><div class="k">${title}</div><div class="v">${esc(txt)}</div></div>`;
+  return `<div class="fb-shot-blk ${tone || ''}"><div class="k">${title}</div><div class="v">${esc(txt)}</div></div>`;
+}
+function fbSecHtml(title, txt, tone){
+  if (!txt) return '';
+  return `<div class="fb-blk ${tone || ''}"><div class="fb-blk-h"><span>${title}</span></div><div class="fb-txt">${esc(txt)}</div></div>`;
 }
 function fbDetailBody(f, imgMap){
-  const t = fbTypeMeta(f.type), dims = fbDimsHtml(f);
+  const t = fbTypeMeta(f.type), dims = fbDimsHtml(f), name = fbStudentName(f.sid);
   return `<div class="fb-detail">
-    <div class="fb-card-h"><span class="fb-nm">${esc(fbStudentName(f.sid))}</span><span class="fb-type">${t.icon} ${t.label}</span>
-      <span class="fb-date">${esc(f.date || '')}</span></div>
-    <div class="fb-meta">${esc(f.topic || '未填写课题')}${f.teacher ? ' · 授课老师：' + esc(f.teacher) : ''}${f.imgs && f.imgs.length ? ' · 📷 ' + f.imgs.length + ' 张图片' : ''}</div>
+    <div class="fb-hero">
+      <div class="fb-hero-top"><span class="fb-nm">${esc(name)}</span>
+        <span class="fb-type t-${esc(f.type)}">${t.icon} ${t.label}</span>
+        <span class="fb-count">${esc(f.date || '')}</span></div>
+      <div class="fb-hero-meta">${esc(f.topic || '未填写课题')}${f.teacher ? ' · 授课老师：' + esc(f.teacher) : ''}${f.imgs && f.imgs.length ? ' · 📷 ' + f.imgs.length + ' 张照片' : ''}</div>
+    </div>
     ${dims ? `<div class="fb-dims">${dims}</div>` : ''}
-    ${fbBlock('content', '📘 本节学习内容 / 观察事实', f.content)}
-    ${fbBlock('highlight', '✅ 亮点与进步', f.highlight)}
-    ${fbBlock('improve', '📌 待提升 / 需要关注', f.improve)}
-    ${fbBlock('advice', '💡 家校配合建议', f.advice)}
-    ${fbBlock('comment', '💬 老师寄语', f.comment)}
-    ${fbPhotoHtml(f, imgMap)}
+    ${fbSecHtml('📘 本节学习内容 / 观察事实', f.content, '')}
+    ${fbSecHtml('✅ 亮点与进步', f.highlight, 'good')}
+    ${fbSecHtml('📌 待提升 / 需要关注', f.improve, 'warn')}
+    ${fbSecHtml('💡 家校配合建议', f.advice, 'tip')}
+    ${fbSecHtml('💬 老师寄语', f.comment, '')}
+    ${(f.imgs || []).length ? `<div><div class="fb-sec-label">📷 课堂 / 作业实拍</div>${fbPhotoHtml(f, imgMap)}</div>` : ''}
   </div>`;
 }
 function fbHydrateDetail(){
@@ -7071,11 +7195,12 @@ function fbHydrateDetail(){
 function openFeedbackDetail(fid){
   const f = fbFind(fid); if (!f) return toast('未找到该条反馈');
   openModal('📝 教学反馈详情', `<div id="fbDetailRoot">${fbDetailBody(f)}</div>`,
-    `<button class="btn" onclick="fbCopyText('${esc(f.id)}')">📋 复制文字</button>
-     <button class="btn" onclick="fbExportImage('${esc(f.id)}')">🖼️ 生成长图</button>
-     <button class="btn" onclick="openFeedbackEditor(null,'${esc(f.id)}')">✏️ 编辑</button>
+    `<button class="btn primary" onclick="fbExportImage('${esc(f.id)}')">🖼️ 生成长图发家长</button>
+     <button class="btn" onclick="fbCopyText('${esc(f.id)}')">📋 复制文字</button>
      <button class="btn" onclick="openParentLink('${esc(f.cid)}','${esc(f.sid)}')">🔗 家长链接</button>
-     <button class="btn primary" onclick="closeModal()">关闭</button>`, 640);
+     <button class="btn" onclick="openFeedbackEditor(null,'${esc(f.id)}')">✏️ 编辑</button>
+     <button class="btn ghost" onclick="fbDelete('${esc(f.id)}')">🗑️</button>
+     <button class="btn" onclick="closeModal()">关闭</button>`, 660);
   fbHydrateDetail();
 }
 function fbTextOf(f){
@@ -7128,11 +7253,11 @@ function fbShotHtml(f, imgMap){
       <div class="t">📝 ${esc(fbStudentName(f.sid))} · ${t.icon} ${t.label}</div>
       <div class="s">${esc(f.date || '')}${f.topic ? ' ｜ ' + esc(f.topic) : ''}${f.teacher ? ' ｜ ' + esc(f.teacher) : ''}</div>
     </div>${dims ? `<div class="fb-dims">${dims}</div>` : ''}
-    ${fbBlock('c', '📘 本节学习内容 / 观察事实', f.content)}
-    ${fbBlock('h', '✅ 亮点与进步', f.highlight)}
-    ${fbBlock('i', '📌 待提升 / 需要关注', f.improve)}
-    ${fbBlock('a', '💡 家校配合建议', f.advice)}
-    ${fbBlock('m', '💬 老师寄语', f.comment)}
+    ${fbBlock('c', '📘 本节学习内容 / 观察事实', f.content, '')}
+    ${fbBlock('h', '✅ 亮点与进步', f.highlight, 'good')}
+    ${fbBlock('i', '📌 待提升 / 需要关注', f.improve, 'warn')}
+    ${fbBlock('a', '💡 家校配合建议', f.advice, 'tip')}
+    ${fbBlock('m', '💬 老师寄语', f.comment, '')}
     ${(f.imgs || []).length ? `<div class="fb-shot-blk"><div class="k">📷 课堂 / 作业实拍</div>${fbPhotoHtml(f, imgMap)}</div>` : ''}
     <div class="fb-shot-foot">${esc(state.teacherName || '任课老师')} · 教学反馈</div></div>`;
 }
